@@ -1,0 +1,5 @@
+# gpui 0.3 follows the latest stable Rust and does not build with 1.98.
+[toolchain]
+channel = "1.101.0"
+profile = "minimal"
+components = ["clippy", "rustfmt"]

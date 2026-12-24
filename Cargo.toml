@@ -1,0 +1,64 @@
+[package]
+name = "ua-kep-gpui"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.101"
+description = "Desktop app for signing, checking and keeping Ukrainian electronic documents (КЕП)"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "ua_kep_gpui"
+
+[[bin]]
+name = "ua-kep-gpui"
+path = "src/main.rs"
+
+[features]
+# Lets a script click through the running app and take screenshots.
+driver = ["gpui-kit/driver"]
+
+[dependencies]
+gpui-kit = "1.1"
+ua-kep = { version = "1.3", features = ["online"] }
+async-channel = "2"
+argon2 = { version = "0.6", default-features = false, features = ["alloc", "zeroize"] }
+chacha20poly1305 = { version = "0.11", features = ["zeroize"] }
+zeroize = { version = "1.9", features = ["derive"] }
+getrandom = "0.4"
+hayro = "0.10"
+directories = "6"
+jiff = { version = "1", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Uses the instructions of the processor, for `ua-kep` too: several times faster on Macs.
+sha2 = { version = "0.10", features = ["asm"] }
+tempfile = "3"
+thiserror = "2"
+trash = "5"
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+base64 = "0.22"
+image = { version = "0.25", default-features = false }
+cms = "0.2.3"
+x509-cert = { version = "0.2.5", features = ["pem"] }
+der = { version = "0.7", features = ["derive", "oid", "pem"] }
+x509-tsp = "0.1"
+encoding_rs = "0.8"
+zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
+
+[dev-dependencies]
+gpui-kit = { version = "1.1", features = ["test-support"] }
+
+# Debug info of the UI stack takes gigabytes, keep only line numbers.
+[profile.dev]
+debug = "line-tables-only"
+
+# Password hashing, signatures and PDF rendering are too slow unoptimized.
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.release]
+strip = true
+lto = "thin"
